@@ -34,6 +34,7 @@ class PublicApplicationFormTest(SimpleTestCase):
         values[6] = "test.applicant@example.com"
         values[13] = "Test University"
         values[21] = "2027-05-15"
+        values[24] = "Excellent"
         photo = io.BytesIO()
         Image.new("RGB", (8, 8), "white").save(photo, format="PNG")
         return {"values": values, "consent": True,
@@ -51,6 +52,10 @@ class PublicApplicationFormTest(SimpleTestCase):
         self.assertContains(response, "Application Form")
         self.assertContains(response, "/application-form/submit/")
         self.assertContains(response, 'AIM_logo-ROUNDED.png')
+        self.assertContains(response, 'id="birth-date-month"')
+        self.assertContains(response, 'id="start-date-month"')
+        self.assertContains(response, '<option value="09">September</option>', count=2)
+        self.assertContains(response, "<option>Excellent</option><option>Fluent</option>")
         self.assertContains(response, 'aria-describedby="photo-hint photo-error" required')
         self.assertIn("csrftoken", response.cookies)
         self.assertEqual(client.post("/application-form/submit/", self.payload(),
@@ -87,8 +92,10 @@ class PublicApplicationFormTest(SimpleTestCase):
         text += "\n" + "\n".join(c.text for c in form._iter_cells(document.tables))
         self.assertIn("TEST APPLICATION", text)
         self.assertIn("test.applicant@example.com", text)
-        self.assertIn("14/06/2005", text)
-        self.assertIn("15/05/2027", text)
+        self.assertIn("14 June 2005", text)
+        self.assertIn("15 May 2027", text)
+        self.assertIn("ENGLISH PROFICIENCY", text)
+        self.assertIn("Excellent", text)
         self.assertNotIn("[FULL NAME IN LATIN LETTERS]", text)
 
     @patch.object(form, "APPLICATION_FORM_WEBHOOK_URL", "https://script.google.com/macros/s/test/exec")

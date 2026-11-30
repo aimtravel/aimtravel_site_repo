@@ -76,6 +76,8 @@
       width: 100%; min-height: 48px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 11px;
       background: var(--field); color: var(--ink); font: inherit; outline: none; transition: border-color .15s, box-shadow .15s;
     }
+    .date-input-group { display: grid; grid-template-columns: minmax(48px, .7fr) minmax(106px, 1.65fr) minmax(62px, .9fr); gap: 6px; }
+    .date-input-group input, .date-input-group select { min-width: 0; padding-inline: 8px; font-size: 14px; }
     .phone-input-group { display: grid; grid-template-columns: minmax(112px, 34%) minmax(0, 1fr); gap: 8px; }
     textarea { min-height: 112px; resize: vertical; }
     input:focus, select:focus, textarea:focus { border-color: #8297a8; box-shadow: 0 0 0 3px rgba(54, 91, 118, .1); background: white; }
@@ -168,7 +170,17 @@
           <div class="field full"><label for="full-name">Full name (as shown on your passport)</label><input id="full-name" autocomplete="name" placeholder="e.g. Ivan Petrov Ivanov" required></div>
           <div class="field"><label for="gender">Gender</label><select id="gender"><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></div>
           <div class="field"><label for="nationality">Nationality</label><select id="nationality"><option value="">Select nationality</option></select></div>
-          <div class="field"><label for="birth-date">Date of birth</label><input id="birth-date" type="date"></div>
+          <div class="field">
+            <span class="group-label" id="birth-date-label">Date of birth</span>
+            <div class="date-input-group" role="group" aria-labelledby="birth-date-label">
+              <input id="birth-date" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="Day" aria-label="Birth day" autocomplete="bday-day">
+              <select id="birth-date-month" aria-label="Birth month" autocomplete="bday-month">
+                <option value="">Month</option>
+                {% for number, name in date_months %}<option value="{{ number|stringformat:'02d' }}">{{ name }}</option>{% endfor %}
+              </select>
+              <input id="birth-date-year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Year" aria-label="Birth year" autocomplete="bday-year">
+            </div>
+          </div>
           <div class="field"><label for="birth-city">City of birth</label><input id="birth-city" autocomplete="off"></div>
           <div class="field full"><label for="address">Permanent address (as shown on your ID)</label><input id="address" autocomplete="street-address" placeholder="City, street, number"></div>
           <div class="field"><label for="family-status">Marital status</label><select id="family-status"><option value="">Select</option><option value="Married">Married</option><option value="Unmarried">Unmarried</option></select></div>
@@ -224,7 +236,17 @@
             <datalist id="experience-countries"><option value="Bulgaria"><option value="United States"><option value="United Kingdom"><option value="Germany"><option value="Spain"><option value="Italy"><option value="France"><option value="Netherlands"><option value="Greece"><option value="Romania"><option value="Canada"><option value="Other"></datalist>
             <button class="add-experience" type="button" id="add-experience">＋ Add another job</button>
           </div>
-          <div class="field"><label for="start-date">Earliest date you can start work in the U.S.</label><input id="start-date" type="date"></div>
+          <div class="field">
+            <span class="group-label" id="start-date-label">Earliest date you can start work in the U.S.</span>
+            <div class="date-input-group" role="group" aria-labelledby="start-date-label">
+              <input id="start-date" type="text" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" placeholder="Day" aria-label="Start day">
+              <select id="start-date-month" aria-label="Start month">
+                <option value="">Month</option>
+                {% for number, name in date_months %}<option value="{{ number|stringformat:'02d' }}">{{ name }}</option>{% endfor %}
+              </select>
+              <input id="start-date-year" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" placeholder="Year" aria-label="Start year">
+            </div>
+          </div>
           <div class="field"><label for="end-date">Latest date you can work in the U.S.</label><input id="end-date" type="date"></div>
           <div class="field full"><span class="group-label">Do you have relatives in the U.S.?</span><div class="choice-row"><label class="choice"><input type="radio" name="relatives" value="yes"> Yes</label><label class="choice"><input type="radio" name="relatives" value="no"> No</label></div></div>
         </div>
@@ -233,7 +255,7 @@
       <section class="section">
         <div class="section-heading"><span class="section-number">05</span><div><h2>About you</h2><p>Languages, strengths and interests</p></div></div>
         <div class="fields">
-          <div class="field"><label for="english">English proficiency</label><select id="english"><option value="">Select level</option><option>Beginner</option><option>Intermediate</option><option>Good</option><option>Very good</option><option>Fluent</option></select></div>
+          <div class="field"><label for="english">English proficiency</label><select id="english"><option value="">Select level</option><option>Beginner</option><option>Intermediate</option><option>Good</option><option>Very good</option><option>Excellent</option><option>Fluent</option></select></div>
           <div class="field"><label for="other-languages">Other languages</label><input id="other-languages" placeholder="Language and level"></div>
           <div class="field full"><span class="group-label">Personal strengths</span><div class="choice-row checks">
             <label class="choice"><input type="checkbox" name="qualities" value="Responsible"> Responsible</label>
@@ -385,6 +407,23 @@
       for (const field of form.querySelectorAll(latinFieldSelector)) {
         field.setCustomValidity(/[^\x00-\x7F]/.test(field.value) ? 'Please use English and Latin characters only.' : '');
       }
+      const dateValues = {};
+      for (const id of ['birth-date', 'start-date']) {
+        const parts = [value(id), value(id + '-month'), value(id + '-year')];
+        if (!parts.some(Boolean)) {
+          dateValues[id] = '';
+          continue;
+        }
+        const [day, month, year] = parts;
+        const iso = `${year}-${month}-${day.padStart(2, '0')}`;
+        const parsed = new Date(iso + 'T00:00:00Z');
+        if (!day || !month || !/^[0-9]{4}$/.test(year) || year === '0000' ||
+            Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso) {
+          document.getElementById(id).setCustomValidity('Please enter a valid day, month and year.');
+        } else {
+          dateValues[id] = iso;
+        }
+      }
       const invalid = Array.from(form.querySelectorAll('input,select,textarea')).filter(field => !field.checkValidity());
       if (invalid.length) {
         invalid.forEach(field => fieldError(field, field.validationMessage || 'Please check this field.'));
@@ -403,9 +442,9 @@
       message.textContent = 'Preparing your application. Please keep this page open and do not press the button again.';
       if (!activeSubmissionId) activeSubmissionId = newSubmissionId();
       const values = [
-        value('full-name'), value('birth-date'), value('birth-city'), value('address'), value('family-status'), phoneValue('phone'), value('email'), value('instagram'), value('teams'),
+        value('full-name'), dateValues['birth-date'], value('birth-city'), value('address'), value('family-status'), phoneValue('phone'), value('email'), value('instagram'), value('teams'),
         value('emergency-name'), value('emergency-relation'), phoneValue('emergency-phone'), value('emergency-email'), value('university'), value('major'), value('course'),
-        checked('usa'), value('visa-type'), value('visa-year'), checked('experience'), experiences(), value('start-date'), value('end-date'), checked('relatives'),
+        checked('usa'), value('visa-type'), value('visa-year'), checked('experience'), experiences(), dateValues['start-date'], value('end-date'), checked('relatives'),
         value('english'), value('other-languages'), checkedList('qualities'), value('qualities-other'), checkedList('hobbies'), value('hobbies-other'), ''
       ];
       try {
