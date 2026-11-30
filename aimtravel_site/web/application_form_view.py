@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import re
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -39,6 +39,11 @@ FIELD_LIMIT = 5000
 MAX_REQUEST_BYTES = 6 * 1024 * 1024
 MAX_PHOTO_BYTES = 3 * 1024 * 1024
 RESUME_TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "AIM_Travel_USA_Modern_Resume_Template.docx"
+ENGLISH_MONTHS = (
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December",
+)
+DATE_MONTH_CHOICES = tuple(enumerate(ENGLISH_MONTHS, start=1))
 logger = logging.getLogger(__name__)
 
 
@@ -74,6 +79,17 @@ def _format_date(value):
         year, month, day = value.split("-")
         return f"{day}/{month}/{year}"
     return value
+
+
+def _format_cv_date(value):
+    value = str(value or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return value
+    try:
+        parsed = date.fromisoformat(value)
+    except ValueError:
+        return value
+    return f"{parsed.day} {ENGLISH_MONTHS[parsed.month - 1]} {parsed.year:04d}"
 
 
 def _format_work_period(start_date, end_date, legacy_period=""):
@@ -129,9 +145,9 @@ def _build_resume(values, experiences, photo_data, gender, nationality):
     document = Document(str(RESUME_TEMPLATE))
     public_fields = {
         "GENDER": gender,
-        "DATE OF BIRTH": _format_date(values[1]),
+        "DATE OF BIRTH": _format_cv_date(values[1]),
         "NATIONALITY": nationality,
-        "AVAILABLE START DATE": _format_date(values[21]),
+        "AVAILABLE START DATE": _format_cv_date(values[21]),
         "PHONE NUMBER": values[5],
         "E-MAIL": values[6],
         "MICROSOFT TEAMS": values[8],
@@ -162,6 +178,8 @@ def _build_resume(values, experiences, photo_data, gender, nationality):
         label = cell.paragraphs[0].text.strip().upper()
         if label in public_fields and len(cell.paragraphs) > 1:
             _replace_paragraph(cell.paragraphs[1], public_fields[label])
+            if label == "ENGLISH SKILLS (1–10)":
+                _replace_paragraph(cell.paragraphs[0], "ENGLISH PROFICIENCY")
         elif label in experience_fields and len(cell.paragraphs) > 1:
             index = seen[label]
             items = experience_fields[label]
@@ -227,7 +245,7 @@ def _experience_items(raw_items):
 @require_GET
 @never_cache
 def application_form_page(request):
-    return render(request, "application-form-mockup.html")
+    return render(request, "application-form-mockup.html", {"date_months": DATE_MONTH_CHOICES})
 
 
 @require_GET
