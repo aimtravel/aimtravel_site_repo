@@ -204,10 +204,10 @@ class EuroRegistrationTest(ApplicationFormTest):
         response=self.submit(program_option='self_arranged', save_exchange=True)
         self.assertEqual(response.status_code,201,response.content)
         app=Application.objects.get()
-        self.assertEqual(app.price_eur,1499)
+        self.assertEqual(app.price_eur,1549)
         text=''.join(p.extract_text() for p in PdfReader(app.contract_document.annex_pdf.path).pages)
         self.assertIn('чл. 18',text)
-        self.assertIn('1499',text)
+        self.assertIn('1549',text)
         self.assertIn('SELF ARRANGED',''.join(p.extract_text() for p in PdfReader(app.contract_document.pdf.path).pages))
 
     def test_latin_names_rejected(self):
