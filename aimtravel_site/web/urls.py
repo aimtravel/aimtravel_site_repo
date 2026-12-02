@@ -1,6 +1,8 @@
 from django.urls import path, include
 from django.views.generic import TemplateView
 
+from aimtravel_site.apply.pricing import PREMIUM_JOB_ADD_ON, SELF_ARRANGED_PRICE, STANDARD_JOB_ADD_ON
+
 from aimtravel_site.web.views import *
 from aimtravel_site.web.favorites import favorites_page, remove_favorite, favorite_inquiry, export_favorites
 from aimtravel_site.web.wat_registration import wat_2027_registration
@@ -11,7 +13,18 @@ from aimtravel_site.web.contact_links import viber_contact, viber_contact_card
 
 urlpatterns = (
     path('kandidatstvane/', TemplateView.as_view(template_name='nav/wat_usa/application-guide.html'), name='application guide'),
-    path('cenata/', TemplateView.as_view(template_name='nav/wat_usa/price.html'), name='program price'),
+    path(
+        'cenata/',
+        TemplateView.as_view(
+            template_name='nav/wat_usa/price.html',
+            extra_context={
+                'self_arranged_price': SELF_ARRANGED_PRICE,
+                'standard_job_add_on': STANDARD_JOB_ADD_ON,
+                'premium_job_add_on': PREMIUM_JOB_ADD_ON,
+            },
+        ),
+        name='program price',
+    ),
     path('viber/', viber_contact, name='viber contact'),
     path('viber/contact.vcf', viber_contact_card, name='viber contact card'),
     path('contact-inquiry/captcha/', contact_captcha, name='contact captcha'),
