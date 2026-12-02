@@ -2,7 +2,13 @@
 from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
-PRICES = {"full_arranged": 1749, "self_arranged": 1549}
+SELF_ARRANGED_PRICE = 1549
+STANDARD_JOB_ADD_ON = 149
+PREMIUM_JOB_ADD_ON = 249
+PRICES = {
+    "full_arranged": SELF_ARRANGED_PRICE + PREMIUM_JOB_ADD_ON,
+    "self_arranged": SELF_ARRANGED_PRICE,
+}
 DEPOSIT = 200
 SEVIS = 32
 PROTECTION = 249
