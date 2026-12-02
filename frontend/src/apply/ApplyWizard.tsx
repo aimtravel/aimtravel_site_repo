@@ -434,13 +434,16 @@ function PersonalStep() {
   </div>;
 }
 
+const SELF_ARRANGED_PRICE = 1549;
+const PREMIUM_FULL_ARRANGED_PRICE = SELF_ARRANGED_PRICE + 249;
+
 function PriceSummary() {
   const { watch } = useFormContext<ApplicationInput>();
   const option = watch("programOption"), protection = watch("saveExchange"), value = watch("feeAdjustmentEur");
   const amount = Number(value || 0);
   const valid = /^\d*$/.test(value.trim()) && amount >= 0 && amount <= 690 && amount % 10 === 0;
   const adjustment = valid ? amount : 0;
-  const price = (option === "full_arranged" ? 1749 : 1549) - adjustment;
+  const price = (option === "full_arranged" ? PREMIUM_FULL_ARRANGED_PRICE : SELF_ARRANGED_PRICE) - adjustment;
   return <div aria-live="polite" className="border-t pt-4 text-sm">
     <p>Цена на програмата: <strong>{price} евро</strong></p>
     {adjustment > 0 && <p>Корекция: −{adjustment} евро</p>}
@@ -455,8 +458,8 @@ function ProgramStep() {
   const protection = watch("saveExchange");
   return <div className="grid gap-5">
     <fieldset className="grid gap-3"><legend className="mb-3 font-bold">Избери програма</legend>
-      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="full_arranged" {...register("programOption")} /><span><b>Premium Full Arranged · 1749 евро{protection && " + Save Exchange"}</b><br />Избираш работна оферта с наше съдействие.</span></label>
-      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="self_arranged" {...register("programOption")} /><span><b>Self Arranged · 1549 евро{protection && " + Save Exchange"}</b><br />Кандидатстваш с работодател, който си намерил сам.</span></label>
+      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="full_arranged" {...register("programOption")} /><span><b>Premium Full Arranged · {PREMIUM_FULL_ARRANGED_PRICE} евро{protection && " + Save Exchange"}</b><br />Избираш работна оферта с наше съдействие.</span></label>
+      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="self_arranged" {...register("programOption")} /><span><b>Self Arranged · {SELF_ARRANGED_PRICE} евро{protection && " + Save Exchange"}</b><br />Кандидатстваш с работодател, който си намерил сам.</span></label>
     </fieldset>
     <section className="rounded-lg border bg-white p-4" aria-labelledby="save-exchange-title">
       <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" {...register("saveExchange")} className="mt-1 h-5 w-5 shrink-0 accent-[#12364c]" /><span><b id="save-exchange-title" className="text-navy-800">Save Exchange · Защита на парите</b><span className="ml-1 text-sm text-muted-foreground">+249 евро</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">За повече спокойствие при отказ на виза, здравословни причини, ангажименти към университета или други лични обстоятелства. Възстановяването на програмната такса е съгласно условията, сроковете и изключенията в анекса.</span></span></label>
