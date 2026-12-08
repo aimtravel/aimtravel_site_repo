@@ -27,7 +27,7 @@ class RegistrationSheetsTest(TestCase):
     def test_export_uses_agreed_price_and_excludes_identity_numbers(self):
         values = registration_values(self.application)
         self.assertEqual(len(values), 20)
-        self.assertEqual(values[7:14], [1798, 80, 1718, "Да", 249, 481, 1967])
+        self.assertEqual(values[7:14], [1799, 80, 1719, "Да", 249, 481, 1968])
         self.assertNotIn(self.application.egn, values)
         self.assertNotIn(self.application.id_card_number, values)
         self.assertNotIn("token=", values[14])

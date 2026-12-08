@@ -435,7 +435,7 @@ function PersonalStep() {
 }
 
 const SELF_ARRANGED_PRICE = 1549;
-const PREMIUM_FULL_ARRANGED_PRICE = SELF_ARRANGED_PRICE + 249;
+const PREMIUM_FULL_ARRANGED_PRICE = 1799;
 
 function PriceSummary() {
   const { watch } = useFormContext<ApplicationInput>();
