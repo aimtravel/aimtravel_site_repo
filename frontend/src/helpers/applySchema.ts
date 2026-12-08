@@ -66,12 +66,14 @@ export const step1Schema = z.object({
   egn: z.string().trim().refine(isValidEgn, "apply:errors.egn.checksum"),
   idCardNumber: z.string().trim().regex(/^[A-Za-zА-Яа-яЍѝ0-9]+$/, "apply:errors.idCard.invalid"),
 });
+const MAX_FEE_ADJUSTMENT_EUR = 500;
+
 export const step2Schema = z.object({
   programOption: z.enum(["full_arranged", "self_arranged"]),
   season: z.string().regex(/^\d{4}$/),
   saveExchange: z.boolean(),
   feeAdjustmentEur: z.string().trim().regex(/^\d*$/, "Въведи само сума в евро.")
-    .refine(v => Number(v || 0) <= 690 && Number(v || 0) % 10 === 0, "Въведи сума от 0 до 690 евро, кратна на 10."),
+    .refine(v => Number(v || 0) <= MAX_FEE_ADJUSTMENT_EUR, `Въведи цяла сума от 0 до ${MAX_FEE_ADJUSTMENT_EUR} евро.`),
 });
 export const step3Schema = z.object({
   acceptsTerms: z.literal(true, {errorMap: () => ({message: "apply:errors.consent.terms"})}),

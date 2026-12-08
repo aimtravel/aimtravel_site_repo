@@ -180,12 +180,12 @@ class QuoteView(APIView):
     def post(self, request):
         from rest_framework import serializers
         from .models import ProgramOption
-        from .pricing import quote
+        from .pricing import MAX_FEE_ADJUSTMENT_EUR, quote
         class QuoteInput(serializers.Serializer):
             program_option = serializers.ChoiceField(choices=ProgramOption.choices)
             save_exchange = serializers.BooleanField()
             discount_code = serializers.CharField(max_length=32, required=False, default="", allow_blank=True)
-            fee_adjustment_eur = serializers.IntegerField(min_value=0, max_value=690, required=False, default=0)
+            fee_adjustment_eur = serializers.IntegerField(min_value=0, max_value=MAX_FEE_ADJUSTMENT_EUR, required=False, default=0)
         serializer = QuoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data

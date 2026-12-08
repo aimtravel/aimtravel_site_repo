@@ -12,6 +12,7 @@ PRICES = {
 DEPOSIT = 200
 SEVIS = 32
 PROTECTION = 249
+MAX_FEE_ADJUSTMENT_EUR = 500
 
 
 def quote(option, protection=False, code="", *, lock=False, adjustment=0):
@@ -20,8 +21,8 @@ def quote(option, protection=False, code="", *, lock=False, adjustment=0):
     base = PRICES[option]
     discount = None
     normalized = code.strip().upper()
-    if isinstance(adjustment, bool) or not isinstance(adjustment, int) or not 0 <= adjustment <= 690 or adjustment % 10:
-        raise ValidationError({"fee_adjustment_eur": "Въведи сума от 0 до 690 евро, кратна на 10."})
+    if isinstance(adjustment, bool) or not isinstance(adjustment, int) or not 0 <= adjustment <= MAX_FEE_ADJUSTMENT_EUR:
+        raise ValidationError({"fee_adjustment_eur": f"Въведи цяла сума от 0 до {MAX_FEE_ADJUSTMENT_EUR} евро."})
     if normalized and adjustment:
         raise ValidationError({"fee_adjustment_eur": "Корекцията не може да се комбинира с код."})
     if normalized:
