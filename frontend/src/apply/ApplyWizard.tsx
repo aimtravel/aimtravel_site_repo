@@ -17,7 +17,7 @@ import {
   type ContractResult,
 } from "../api/api";
 import { apiFieldToFormField, toApiPayload } from "../api/payload";
-import { applicationSchema, STEP_FIELDS, type ApplicationInput } from "../helpers/applySchema";
+import { applicationSchema, step2Schema, STEP_FIELDS, type ApplicationInput } from "../helpers/applySchema";
 import { useDebouncedCallback } from "../hooks/hooks";
 
 import { ContractIssued } from "./ContractIssued";
@@ -440,9 +440,8 @@ const PREMIUM_FULL_ARRANGED_PRICE = 1799;
 function PriceSummary() {
   const { watch } = useFormContext<ApplicationInput>();
   const option = watch("programOption"), protection = watch("saveExchange"), value = watch("feeAdjustmentEur");
-  const amount = Number(value || 0);
-  const valid = /^\d*$/.test(value.trim()) && amount >= 0 && amount <= 690 && amount % 10 === 0;
-  const adjustment = valid ? amount : 0;
+  const parsed = step2Schema.shape.feeAdjustmentEur.safeParse(value);
+  const adjustment = parsed.success ? Number(parsed.data || 0) : 0;
   const price = (option === "full_arranged" ? PREMIUM_FULL_ARRANGED_PRICE : SELF_ARRANGED_PRICE) - adjustment;
   return <div aria-live="polite" className="border-t pt-4 text-sm">
     <p>Цена на програмата: <strong>{price} евро</strong></p>
@@ -465,7 +464,7 @@ function ProgramStep() {
       <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" {...register("saveExchange")} className="mt-1 h-5 w-5 shrink-0 accent-[#12364c]" /><span><b id="save-exchange-title" className="text-navy-800">Save Exchange · Защита на парите</b><span className="ml-1 text-sm text-muted-foreground">+249 евро</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">За повече спокойствие при отказ на виза, здравословни причини, ангажименти към университета или други лични обстоятелства. Възстановяването на програмната такса е съгласно условията, сроковете и изключенията в анекса.</span></span></label>
     </section>
     {protection && <p className="text-sm">Анексът ще бъде изготвен за крайната цена на избраната програма. Таксата се заплаща до 7 календарни дни от подписването му.</p>}
-    <TextField name="feeAdjustmentEur" label="Корекция" optional inputMode="numeric" placeholder="0" hint="Попълва се от служител на AIM." />
+    <TextField name="feeAdjustmentEur" label="Корекция" optional inputMode="numeric" placeholder="0" hint="Цяла сума от 0 до 500 евро. Попълва се от служител на AIM." />
     <PriceSummary />
   </div>;
 }

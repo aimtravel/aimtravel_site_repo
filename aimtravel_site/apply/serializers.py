@@ -11,6 +11,7 @@ from django.utils import timezone
 from rest_framework import serializers
 
 from .models import Application, ProgramOption
+from .pricing import MAX_FEE_ADJUSTMENT_EUR
 from .validators import (
     egn_checksum_ok,
     normalize_phone,
@@ -44,7 +45,7 @@ class ApplicationCreateSerializer(serializers.Serializer):
     season = serializers.IntegerField()
     save_exchange = serializers.BooleanField()
     discount_code = serializers.CharField(max_length=32, required=False, allow_blank=True, default="")
-    fee_adjustment_eur = serializers.IntegerField(min_value=0, max_value=690, required=False, default=0)
+    fee_adjustment_eur = serializers.IntegerField(min_value=0, max_value=MAX_FEE_ADJUSTMENT_EUR, required=False, default=0)
 
     # --- декларации ---
     accepts_terms = serializers.BooleanField()

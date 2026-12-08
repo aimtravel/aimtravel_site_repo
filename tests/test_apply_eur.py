@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from django.core import mail
 from django.utils import timezone
+from django.urls import reverse
 from pypdf import PdfReader
 from rest_framework.exceptions import ValidationError
 
@@ -159,13 +160,13 @@ class EuroRegistrationTest(ApplicationFormTest):
         self.assertIsNotNone(app.contract_document.__class__.objects.get(pk=app.contract_document.pk).staff_notified_at)
 
     def test_numeric_adjustment_updates_contract_and_annex(self):
-        response = self.submit(fee_adjustment_eur=80, save_exchange=True)
+        response = self.submit(fee_adjustment_eur=127, save_exchange=True)
         self.assertEqual(response.status_code, 201, response.content)
         app = Application.objects.get()
-        self.assertEqual((app.price_eur, app.discount_eur, app.discount_code), (1719, 80, ''))
+        self.assertEqual((app.price_eur, app.discount_eur, app.discount_code), (1672, 127, ''))
         for name, content, mime in mail.outbox[0].attachments[:2]:
             text = ''.join(page.extract_text() for page in PdfReader(BytesIO(content)).pages)
-            self.assertIn('1719', text)
+            self.assertIn('1672', text)
         self.assertIn('481 евро', mail.outbox[0].body)
         html = mail.outbox[0].alternatives[0][0]
         for value in ['BG60UNCR70001523205219', 'до 7 дни',
@@ -173,11 +174,21 @@ class EuroRegistrationTest(ApplicationFormTest):
                       'viber://chat?number=%2B359889966583',
                       'https://www.instagram.com/aimtravel_usa/',
                       'https://www.facebook.com/profile.php?id=100072235954652',
-                      'Цена на програмата: 1719 евро', 'Застраховка Save Exchange: 249 евро']:
+                      'Цена на програмата: 1672 евро', 'Застраховка Save Exchange: 249 евро']:
             self.assertIn(value, html)
 
+    def test_quote_accepts_any_whole_adjustment_up_to_500(self):
+        for amount, expected_price in [(0, 1799), (15, 1784), (127, 1672), (500, 1299)]:
+            with self.subTest(amount=amount):
+                response = self.client.post(reverse("apply:quote"), {
+                    "program_option": "full_arranged", "save_exchange": False,
+                    "fee_adjustment_eur": amount,
+                }, content_type="application/json")
+                self.assertEqual(response.status_code, 200, response.content)
+                self.assertEqual(response.json()["price_eur"], expected_price)
+
     def test_numeric_adjustment_rejects_invalid_values(self):
-        for amount in [-10, 15, 700, 'AIM80']:
+        for amount in [-1, 49.5, 501, 'AIM80']:
             with self.subTest(amount=amount):
                 self.assertEqual(self.submit(fee_adjustment_eur=amount).status_code, 400)
         self.assertFalse(Application.objects.exists())
