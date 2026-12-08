@@ -4,9 +4,8 @@ from rest_framework.exceptions import ValidationError
 
 SELF_ARRANGED_PRICE = 1549
 STANDARD_JOB_ADD_ON = 149
-PREMIUM_JOB_ADD_ON = 249
 PRICES = {
-    "full_arranged": SELF_ARRANGED_PRICE + PREMIUM_JOB_ADD_ON,
+    "full_arranged": 1799,
     "self_arranged": SELF_ARRANGED_PRICE,
 }
 DEPOSIT = 200
