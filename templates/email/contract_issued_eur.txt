@@ -15,8 +15,10 @@
 2. Попълни онлайн Application Form: https://aimtravel.bg/application-form/
 
 ПЪРВА ВНОСКА
-До 5 работни дни от подписването на договора очакваме първа вноска:
-200 евро депозит + 32 евро SEVIS{% if save_exchange %} + {{ protection_fee_eur }} евро Save Exchange{% endif %} = {{ first_payment_eur }} евро.
+Депозит: 200 евро до 3 календарни дни от подписването на договора.
+SEVIS: 32 евро до 5 работни дни от подписването на договора.
+{% if save_exchange %}Save Exchange: {{ protection_fee_eur }} евро, със срок по анекса.
+{% endif %}
 IBAN: {{ bank_iban }}
 Банка: {{ bank_name }}
 Получател: {{ bank_beneficiary }}

@@ -449,6 +449,7 @@ function PriceSummary() {
     {protection && <p>Save Exchange: 249 евро допълнително</p>}
     <p className="mt-2">Първа вноска: <strong>{protection ? 481 : 232} евро</strong></p>
     <p className="text-muted-foreground">200 евро депозит + 32 евро SEVIS{protection ? " + 249 евро Save Exchange" : ""}.</p>
+    <p>Депозитът се заплаща до 3 календарни дни от подписването на договора.</p>
   </div>;
 }
 

@@ -33,7 +33,16 @@ class EuroRegistrationTest(ApplicationFormTest):
                     text = page.extract_text()
                     self.assertEqual(text.splitlines()[4:6], ['Подпис ………………', str(number)])
             text = ' '.join(''.join(page.extract_text() for page in contract.pages).split())
+            self.assertIn('в срок до 3 календарни дни от подписване на настоящия договор', text)
+            self.assertRegex(text, r'32 евро.{0,60}до 5 работни дни')
             self.assertIn('в работни дни от 09:30 до 17:30 ч.', text)
+            bank_pdf = PdfReader(BytesIO(message.attachments[2][1]))
+            bank_text = bank_pdf.pages[0].extract_text()
+            self.assertIn('Депозит: 200 евро до 3 календарни дни', bank_text)
+            self.assertIn('SEVIS: 32 евро до 5 работни дни', bank_text)
+            for version in (message.body, message.alternatives[0][0]):
+                self.assertIn('Депозит: 200 евро до 3 календарни дни', version)
+                self.assertIn('SEVIS: 32 евро до 5 работни дни', version)
             self.assertNotIn('24 часа в денонощието', text)
             self.assertRegex(text, r'24[- ]часова телефонна линия за спешни случаи')
 

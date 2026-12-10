@@ -27,13 +27,12 @@ def bank_pdf(application):
         'Валута: EUR',
         'Основание: три имена и ЕГН',
         '',
-        'Депозит: 200 евро',
-        'SEVIS: 32 евро',
+        'Депозит: 200 евро до 3 календарни дни от подписване на договора.',
+        'SEVIS: 32 евро до 5 работни дни от подписване на договора.',
     ]
     if application.save_exchange:
         lines.append(f'Save Exchange: {application.protection_fee_eur} евро')
-    lines += ['', f'Сума: {232 + application.protection_fee_eur} евро',
-              'Срок: до 5 работни дни от подписване на договора.']
+    lines += ['', f'Обща сума: {232 + application.protection_fee_eur} евро']
     if application.save_exchange:
         lines += ['Срок за Save Exchange съгласно анекса:',
                   'до 7 календарни дни от подписването на анекса.']
