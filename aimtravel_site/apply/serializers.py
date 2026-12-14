@@ -2,10 +2,12 @@
 
 Съобщенията за грешка са ключове от i18n namespace-а `apply`, не готов текст.
 Фронтендът ги подава на t(), за да няма два източника на българските низове.
-Ако някога добавите английска версия, бекендът не се пипа.
 """
 
 from __future__ import annotations
+
+import re
+import unicodedata
 
 from django.utils import timezone
 from rest_framework import serializers
@@ -14,6 +16,7 @@ from .models import Application, ProgramOption
 from .pricing import MAX_FEE_ADJUSTMENT_EUR
 from .validators import (
     egn_checksum_ok,
+    is_valid_latin_name,
     normalize_phone,
     upcoming_season,
 )
@@ -25,14 +28,16 @@ class ApplicationCreateSerializer(serializers.Serializer):
         error_messages={"invalid": "errors.email.invalid", "blank": "errors.email.invalid"}
     )
     first_name = serializers.CharField(max_length=30, trim_whitespace=True)
-    middle_name = serializers.CharField(max_length=30, trim_whitespace=True)
+    middle_name = serializers.CharField(max_length=30, trim_whitespace=True, required=False, allow_blank=True, default="")
     last_name = serializers.CharField(max_length=30, trim_whitespace=True)
     phone = serializers.CharField(max_length=24)
+    language = serializers.ChoiceField(choices=("bg", "en"), required=False, default="bg", write_only=True)
     # ЕГН е незадължително. Ако е дадено, чака се точно 10 цифри + checksum.
     egn = serializers.RegexField(
         r"^\d{10}$",
-        required=True,
-        allow_blank=False,
+        required=False,
+        allow_blank=True,
+        default="",
         error_messages={"invalid": "errors.egn.checksum"},
     )
     id_card_number = serializers.RegexField(
@@ -56,22 +61,23 @@ class ApplicationCreateSerializer(serializers.Serializer):
     turnstile_token = serializers.CharField(write_only=True, allow_blank=True, required=False)
 
     # ------------------------------------------------------------------
-    def validate_first_name(self, v: str) -> str:
-        return self._cyrillic(v, "firstName")
-
-    def validate_middle_name(self, v: str) -> str:
-        return self._cyrillic(v, "middleName")
-
-    def validate_last_name(self, v: str) -> str:
-        return self._cyrillic(v, "lastName")
-
-    @staticmethod
-    def _cyrillic(value: str, field: str) -> str:
-        value = value.strip().upper()
-        import re
-        if not re.fullmatch(r"[А-Яа-яЍѝ]+(?:[ -][А-Яа-яЍѝ]+)*", value):
-            raise serializers.ValidationError(f"errors.{field}.cyrillic")
-        return value
+    def _validate_names(self, attrs):
+        errors = {}
+        for field in ("first_name", "middle_name", "last_name"):
+            value = unicodedata.normalize("NFC", attrs[field])
+            if not value:
+                continue
+            field_key = field.replace("_name", "Name")
+            if attrs["language"] == "en":
+                if not is_valid_latin_name(value):
+                    errors[field] = f"errors.{field_key}.latin"
+                attrs[field] = value
+            else:
+                if not re.fullmatch(r"[А-Яа-яЍѝ]+(?:[ -][А-Яа-яЍѝ]+)*", value):
+                    errors[field] = f"errors.{field_key}.cyrillic"
+                attrs[field] = value.upper()
+        if errors:
+            raise serializers.ValidationError(errors)
 
     def validate_phone(self, v: str) -> str:
         normalized = normalize_phone(v)
@@ -113,6 +119,7 @@ class ApplicationCreateSerializer(serializers.Serializer):
 
     # ------------------------------------------------------------------
     def validate(self, attrs):
+        self._validate_names(attrs)
         from pathlib import Path
         from django.conf import settings
         template = Path(settings.AIM_CONTRACT_TEMPLATES) / f"contract_{attrs['season']}_{attrs['program_option']}.docx"

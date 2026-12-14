@@ -17,7 +17,7 @@ import {
   type ContractResult,
 } from "../api/api";
 import { apiFieldToFormField, toApiPayload } from "../api/payload";
-import { applicationSchema, step2Schema, STEP_FIELDS, type ApplicationInput } from "../helpers/applySchema";
+import { applicationSchema, step2Schema, STEP_FIELDS, type ApplicationInput, type ApplyLanguage } from "../helpers/applySchema";
 import { useDebouncedCallback } from "../hooks/hooks";
 
 import { ContractIssued } from "./ContractIssued";
@@ -30,7 +30,7 @@ const TIMEOUT_SAVE_DRAFT = 1200;
 
 const STEP_KEYS = ["personal", "program", "contract"] as const;
 
-export function ApplyWizard({ config }: { config: ApplyConfig }) {
+export function ApplyWizard({ config, language }: { config: ApplyConfig; language: ApplyLanguage }) {
   const { t } = useTranslation("apply");
   const genericError = useErrorMessage("apply");
   const [step, setStep] = useState(0);
@@ -45,7 +45,7 @@ export function ApplyWizard({ config }: { config: ApplyConfig }) {
   const draftId = useRef<string | null>(localStorage.getItem(DRAFT_KEY));
 
   const form = useForm<ApplicationInput>({
-    resolver: zodResolver(applicationSchema),
+    resolver: zodResolver(applicationSchema(language)),
     mode: "onTouched", // не крещим, докато полето още се попълва
     reValidateMode: "onChange",
     defaultValues: {
@@ -68,6 +68,12 @@ export function ApplyWizard({ config }: { config: ApplyConfig }) {
       acceptsGdpr: false as never,
     },
   });
+
+  const { clearErrors } = form;
+  useEffect(() => {
+    clearErrors();
+    setSubmitError(null);
+  }, [clearErrors, language]);
 
   /* Автозапис на чернова — 1.2 s след последната промяна, не при всяка клавиша. */
   const saveDraft = useDebouncedCallback((values: Partial<ApplicationInput>) => {
@@ -101,7 +107,7 @@ export function ApplyWizard({ config }: { config: ApplyConfig }) {
     async (values) => {
       setSubmitError(null);
       try {
-        const raw = await api.submit(toApiPayload(values, turnstileToken), idempotencyKey);
+        const raw = await api.submit(toApiPayload(values, turnstileToken, language), idempotencyKey);
         localStorage.removeItem(DRAFT_KEY);
         setResult({
           applicationId: (raw as never as Record<string, string>).application_id,
@@ -192,6 +198,7 @@ export function ApplyWizard({ config }: { config: ApplyConfig }) {
             <div className="mt-4">
               <Turnstile
                 siteKey={config.turnstileSiteKey}
+                language={language}
                 onToken={setTurnstileToken}
                 onError={() => setSubmitError(t("errors.antibot.failed"))}
               />
@@ -317,11 +324,12 @@ function TextField({
     register,
     formState: { errors },
   } = useFormContext<ApplicationInput>();
+  const { t } = useTranslation("apply");
   const error = errors[name]?.message as string | undefined;
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       <Label htmlFor={name} className="text-[13px] font-bold">
-        {label} {!optional && <span className="text-primary">*</span>}
+        {label} {optional ? <span className="font-normal text-muted-foreground">({t("optional")})</span> : <span className="text-primary">*</span>}
       </Label>
       <Input
         id={name}
@@ -423,14 +431,14 @@ function PhoneField({ className }: { className?: string }) {
 function PersonalStep() {
   const { t } = useTranslation("apply");
   return <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
-    <p className="md:col-span-12 text-sm">Попълни трите имена на кирилица, както са в личната карта.</p>
+    <p className="md:col-span-12 text-sm">{t("personalHint")}</p>
     <TextField name="email" label={t("fields.email")} type="email" inputMode="email" hint={t("fields.emailHint")} className="md:col-span-12" />
-    <TextField name="firstName" label="Име" placeholder="Иван" className="md:col-span-4" />
-    <TextField name="middleName" label="Презиме" placeholder="Петров" className="md:col-span-4" />
-    <TextField name="lastName" label="Фамилия" placeholder="Димитров" className="md:col-span-4" />
+    <TextField name="firstName" label={t("fields.firstName")} className="md:col-span-4" />
+    <TextField name="middleName" label={t("fields.middleName")} optional className="md:col-span-4" />
+    <TextField name="lastName" label={t("fields.lastName")} className="md:col-span-4" />
     <PhoneField className="md:col-span-12" />
-    <TextField name="egn" label="ЕГН" inputMode="numeric" placeholder="10 цифри" className="md:col-span-6" />
-    <TextField name="idCardNumber" label="Номер на лична карта" inputMode="text" placeholder="Номерът от личната карта" className="md:col-span-6" />
+    <TextField name="egn" label={t("fields.egn")} optional inputMode="numeric" placeholder={t("fields.egnPlaceholder")} hint={t("fields.egnHint")} className="md:col-span-6" />
+    <TextField name="idCardNumber" label={t("fields.idCard")} inputMode="text" className="md:col-span-6" />
   </div>;
 }
 
@@ -438,40 +446,42 @@ const SELF_ARRANGED_PRICE = 1549;
 const PREMIUM_FULL_ARRANGED_PRICE = 1799;
 
 function PriceSummary() {
+  const { t } = useTranslation("apply");
   const { watch } = useFormContext<ApplicationInput>();
   const option = watch("programOption"), protection = watch("saveExchange"), value = watch("feeAdjustmentEur");
   const parsed = step2Schema.shape.feeAdjustmentEur.safeParse(value);
   const adjustment = parsed.success ? Number(parsed.data || 0) : 0;
   const price = (option === "full_arranged" ? PREMIUM_FULL_ARRANGED_PRICE : SELF_ARRANGED_PRICE) - adjustment;
   return <div aria-live="polite" className="border-t pt-4 text-sm">
-    <p>Цена на програмата: <strong>{price} евро</strong></p>
-    {adjustment > 0 && <p>Корекция: −{adjustment} евро</p>}
-    {protection && <p>Save Exchange: 249 евро допълнително</p>}
-    <p className="mt-2">Първа вноска: <strong>{protection ? 481 : 232} евро</strong></p>
-    <p className="text-muted-foreground">200 евро депозит + 32 евро SEVIS{protection ? " + 249 евро Save Exchange" : ""}.</p>
-    <p>Депозитът се заплаща до 3 календарни дни от подписването на договора.</p>
+    <p>{t("program.price")}: <strong>{t("program.euro", { amount: price })}</strong></p>
+    {adjustment > 0 && <p>{t("program.adjustment")}: −{t("program.euro", { amount: adjustment })}</p>}
+    {protection && <p>Save Exchange: {t("program.euro", { amount: 249 })} {t("program.additional")}</p>}
+    <p className="mt-2">{t("program.firstPayment")}: <strong>{t("program.euro", { amount: protection ? 481 : 232 })}</strong></p>
+    <p className="text-muted-foreground">{t("program.depositAndSevis")}{protection && <> + {t("program.euro", { amount: 249 })} Save Exchange</>}.</p>
+    <p>{t("program.depositDeadline")}</p>
   </div>;
 }
 
 function ProgramStep() {
+  const { t } = useTranslation("apply");
   const { watch, register } = useFormContext<ApplicationInput>();
   const protection = watch("saveExchange");
   return <div className="grid gap-5">
-    <fieldset className="grid gap-3"><legend className="mb-3 font-bold">Избери програма</legend>
-      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="full_arranged" {...register("programOption")} /><span><b>Premium Full Arranged · {PREMIUM_FULL_ARRANGED_PRICE} евро{protection && " + Save Exchange"}</b><br />Избираш работна оферта с наше съдействие.</span></label>
-      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="self_arranged" {...register("programOption")} /><span><b>Self Arranged · {SELF_ARRANGED_PRICE} евро{protection && " + Save Exchange"}</b><br />Кандидатстваш с работодател, който си намерил сам.</span></label>
+    <fieldset className="grid gap-3"><legend className="mb-3 font-bold">{t("program.choose")}</legend>
+      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="full_arranged" {...register("programOption")} /><span><b>Premium Full Arranged · {t("program.euro", { amount: PREMIUM_FULL_ARRANGED_PRICE })}{protection && " + Save Exchange"}</b><br />{t("program.fullDesc")}</span></label>
+      <label className="flex gap-3 rounded-lg border p-4"><input type="radio" value="self_arranged" {...register("programOption")} /><span><b>Self Arranged · {t("program.euro", { amount: SELF_ARRANGED_PRICE })}{protection && " + Save Exchange"}</b><br />{t("program.selfDesc")}</span></label>
     </fieldset>
     <section className="rounded-lg border bg-white p-4" aria-labelledby="save-exchange-title">
-      <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" {...register("saveExchange")} className="mt-1 h-5 w-5 shrink-0 accent-[#12364c]" /><span><b id="save-exchange-title" className="text-navy-800">Save Exchange · Защита на парите</b><span className="ml-1 text-sm text-muted-foreground">+249 евро</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">За повече спокойствие при отказ на виза, здравословни причини, ангажименти към университета или други лични обстоятелства. Възстановяването на програмната такса е съгласно условията, сроковете и изключенията в анекса.</span></span></label>
+      <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" {...register("saveExchange")} className="mt-1 h-5 w-5 shrink-0 accent-[#12364c]" /><span><b id="save-exchange-title" className="text-navy-800">{t("program.saveTitle")}</b><span className="ml-1 text-sm text-muted-foreground">+{t("program.euro", { amount: 249 })}</span><span className="mt-2 block text-sm leading-relaxed text-muted-foreground">{t("program.saveDescription")}</span></span></label>
     </section>
-    {protection && <p className="text-sm">Анексът ще бъде изготвен за крайната цена на избраната програма. Таксата се заплаща до 7 календарни дни от подписването му.</p>}
-    <TextField name="feeAdjustmentEur" label="Корекция" optional inputMode="numeric" placeholder="0" hint="Цяла сума от 0 до 500 евро. Попълва се от служител на AIM." />
+    {protection && <p className="text-sm">{t("program.saveDeadline")}</p>}
+    <TextField name="feeAdjustmentEur" label={t("program.adjustment")} optional inputMode="numeric" placeholder="0" hint={t("program.adjustmentHint")} />
     <PriceSummary />
   </div>;
 }
 
 function ContractStep({ onEdit }: { onEdit: (step: number) => void }) {
-  const { t } = useTranslation("apply");
+  const { t, i18n } = useTranslation("apply");
   const genericError = useErrorMessage("apply");
   const {
     watch,
@@ -569,14 +579,15 @@ function ContractStep({ onEdit }: { onEdit: (step: number) => void }) {
           </button>
         </h4>
         <dl className="m-0 grid grid-cols-[1fr_1.3fr]">
-          <Row label="Програма" value={v.programOption === "full_arranged" ? "Premium Full Arranged" : "Self Arranged"} />
-          <Row label="Save Exchange" value={v.saveExchange ? "Да · 249 евро" : "Не"} />
-          <Row label="Корекция" value={`${Number(v.feeAdjustmentEur || 0)} евро`} />
-          <Row label="Сезон" value={v.season} />
+          <Row label={t("fields.programOption")} value={v.programOption === "full_arranged" ? "Premium Full Arranged" : "Self Arranged"} />
+          <Row label="Save Exchange" value={v.saveExchange ? `${t("program.yes")} · ${t("program.euro", { amount: 249 })}` : t("program.no")} />
+          <Row label={t("program.adjustment")} value={t("program.euro", { amount: Number(v.feeAdjustmentEur || 0) })} />
+          <Row label={t("fields.season")} value={v.season} />
         </dl>
       </section>
 
       <PriceSummary />
+      {i18n.language === "en" && <p className="text-sm">{t("review.documentLanguage")}</p>}
       <fieldset className="flex flex-col gap-2.5">
         <legend className="mb-2 text-[13px] font-bold">
           {t("consent.legend")} <span className="text-primary">*</span>

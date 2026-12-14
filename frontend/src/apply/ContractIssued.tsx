@@ -22,7 +22,7 @@ export function ContractIssued({ result, values }: ContractIssuedProps) {
 
       <h2 className="font-display text-[26px] uppercase text-navy-700">{t("success.title")}</h2>
       <p className="mx-auto mt-3 max-w-[560px] text-[15px] font-semibold text-emerald-800">
-        {result.emailSent ? t("success.emailSent", { email: result.emailSentTo }) : "Документите са създадени, но имейлът не е изпратен. Изтегли ги оттук и се свържи с нас."}
+        {result.emailSent ? t("success.emailSent", { email: result.emailSentTo }) : t("success.emailFailed")}
       </p>
       <p className="mx-auto mt-2.5 max-w-[520px] text-muted-foreground">
         {t("success.body", { name: values.firstName })}
@@ -32,7 +32,7 @@ export function ContractIssued({ result, values }: ContractIssuedProps) {
         <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-coral">
           {t("success.contractLabel")}
         </span>
-        <strong className="font-mono text-[22px] tracking-wider">{result.contractNumber} г.</strong>
+        <strong className="font-mono text-[22px] tracking-wider">{t("success.contractReference", { date: result.contractNumber })}</strong>
       </div>
       <p className="text-xs text-muted-foreground">{t("success.keepNumber")}</p>
 
@@ -61,13 +61,13 @@ export function ContractIssued({ result, values }: ContractIssuedProps) {
           <ol className="grid list-decimal gap-1.5 pl-5">
             <li>{t("email.steps.sign")}</li>
             <li className="py-2"><Button asChild><a href="https://aimtravel.bg/application-form/">{t("email.steps.forms")}</a></Button></li>
-            <li className="space-y-2"><p>{t("email.steps.deposit", {amount: values.saveExchange ? 481 : 232})}</p>
+            <li className="space-y-2"><p>{t("email.steps.deposit")}</p>
               <div className="rounded-lg bg-slate-50 p-3 leading-relaxed text-navy-800">
                 <p>IBAN: <strong className="break-all">BG60UNCR70001523205219</strong></p>
-                <p>УниКредит Булбанк АД</p>
-                <p>Получател: АГЕНЦИЯ ЗА МЕЖДУНАРОДНА МОБИЛНОСТ ООД</p>
-                <p>Основание: три имена и ЕГН</p>
-                <p>Сума: <strong>{values.saveExchange ? 481 : 232} евро</strong></p>
+                <p>{t("email.bank.bank")}</p>
+                <p>{t("email.bank.beneficiary")}</p>
+                <p>{t("email.bank.reference")}</p>
+                <p>{t("email.bank.total")}: <strong>{t("program.euro", { amount: values.saveExchange ? 481 : 232 })}</strong></p>
               </div>
             </li>
             <li>{t("email.steps.photo", {passportValidUntil: `30.04.${Number(values.season) + 1}`, season: values.season})}</li>
@@ -84,7 +84,7 @@ export function ContractIssued({ result, values }: ContractIssuedProps) {
               ),
             )}
           </div>
-          <div className="border-t pt-4"><p className="mb-3 font-bold text-navy-800">Насреща сме</p>
+          <div className="border-t pt-4"><p className="mb-3 font-bold text-navy-800">{t("success.support")}</p>
             <div className="flex flex-wrap gap-2">
               <Button asChild className="bg-[#665cac] text-white hover:bg-[#554b96]"><a href="viber://chat?number=%2B359889966583">Viber</a></Button>
               <Button asChild className="bg-[#a22c67] text-white hover:bg-[#872456]"><a href="https://www.instagram.com/aimtravel_usa/">Instagram</a></Button>
@@ -100,7 +100,7 @@ export function ContractIssued({ result, values }: ContractIssuedProps) {
             <Download className="mr-2 h-4 w-4" /> {t("success.download")}
           </a>
         </Button>
-        {result.annexPdfUrl && <Button asChild variant="outline"><a href={result.annexPdfUrl} download>Изтегли анекса (PDF)</a></Button>}
+        {result.annexPdfUrl && <Button asChild variant="outline"><a href={result.annexPdfUrl} download>{t("success.downloadAnnex")}</a></Button>}
       </div>
     </Card>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
    че модалът ще се появи отново при следващо посещение. */
 const CONSENT_KEY = "aim.cookieConsent";
 
-export function CookieConsent() {
+export function CookieConsent({ languagePicker }: { languagePicker: ReactNode }) {
   const { t } = useTranslation("apply");
   const [open, setOpen] = useState(false);
 
@@ -71,6 +71,7 @@ export function CookieConsent() {
           <X className="h-4 w-4" />
         </button>
 
+        <div className="mb-3">{languagePicker}</div>
         <h2
           id="cookie-consent-title"
           className="mb-3 pr-8 font-display text-lg font-bold uppercase tracking-tight text-secondary sm:text-xl"

@@ -1,4 +1,4 @@
-import type { ApplicationInput } from "../helpers/applySchema";
+import type { ApplicationInput, ApplyLanguage } from "../helpers/applySchema";
 
 /**
  * React работи в camelCase, Django в snake_case. Преобразуването е на едно
@@ -8,9 +8,11 @@ import type { ApplicationInput } from "../helpers/applySchema";
 export function toApiPayload(
   values: ApplicationInput,
   turnstileToken: string,
+  language: ApplyLanguage = "bg",
 ): Record<string, unknown> {
   const payload: Record<string, unknown> = {
     email: values.email,
+    language,
     first_name: values.firstName,
     middle_name: values.middleName,
     last_name: values.lastName,

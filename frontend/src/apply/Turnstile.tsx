@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import type { ApplyLanguage } from "../helpers/applySchema";
 
 declare global {
   interface Window {
@@ -31,6 +32,7 @@ function loadScript(): Promise<void> {
 
 type TurnstileProps = {
   siteKey: string;
+  language: ApplyLanguage;
   onToken: (token: string) => void;
   onError?: () => void;
 };
@@ -42,14 +44,17 @@ type TurnstileProps = {
  * Токенът има давност около 5 минути, затова се взима на стъпка 4,
  * непосредствено преди изпращане, а не при зареждане на формата.
  */
-export function Turnstile({ siteKey, onToken, onError }: TurnstileProps) {
+export function Turnstile({ siteKey, language, onToken, onError }: TurnstileProps) {
   const ref = useRef<HTMLDivElement>(null);
   const widgetId = useRef<string | null>(null);
   const onTokenRef = useRef(onToken);
   onTokenRef.current = onToken;
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   useEffect(() => {
     let cancelled = false;
+    onTokenRef.current("");
 
     loadScript()
       .then(() => {
@@ -58,22 +63,22 @@ export function Turnstile({ siteKey, onToken, onError }: TurnstileProps) {
           sitekey: siteKey,
           size: "flexible",
           appearance: "interaction-only",
-          language: "bg",
+          language,
           callback: (token: string) => onTokenRef.current(token),
-          "error-callback": () => onError?.(),
+          "error-callback": () => onErrorRef.current?.(),
           // Токенът изтича преди студентът да е дочел декларациите — подновяваме го.
           "expired-callback": () => {
             if (widgetId.current && window.turnstile) window.turnstile.reset(widgetId.current);
           },
         });
       })
-      .catch(() => onError?.());
+      .catch(() => { if (!cancelled) onErrorRef.current?.(); });
 
     return () => {
       cancelled = true;
       if (widgetId.current && window.turnstile) window.turnstile.remove(widgetId.current);
     };
-  }, [siteKey, onError]);
+  }, [siteKey, language]);
 
   return <div ref={ref} className="min-h-[1px]" />;
 }

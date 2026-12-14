@@ -40,7 +40,7 @@ def _persist(validated: dict, consent: dict, idempotency_key: str | None) -> App
         idempotency_key=idempotency_key or None,
         contract_number=contract_number,
         **{k: v for k, v in validated.items()
-           if k not in {"turnstile_token", "accepts_terms", "declares_truth", "accepts_gdpr", "fee_adjustment_eur"}},
+           if k not in {"turnstile_token", "accepts_terms", "declares_truth", "accepts_gdpr", "fee_adjustment_eur", "language"}},
         **consent,
     )
 

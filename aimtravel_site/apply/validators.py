@@ -7,9 +7,9 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from datetime import date
 
-LATIN_NAME = re.compile(r"^[A-Za-z][A-Za-z'\-]{1,29}$")
 BG_MOBILE = re.compile(r"^\+359[789]\d{8}$")
 EGN_WEIGHTS = (2, 4, 8, 5, 10, 9, 7, 3, 6)
 
@@ -34,7 +34,8 @@ def is_valid_phone(value: str) -> bool:
 
 
 def is_valid_latin_name(value: str) -> bool:
-    return bool(LATIN_NAME.match(value or ""))
+    parts = re.split(r"[ '’\-]", value or "")
+    return all(part and all(char.isalpha() and "LATIN" in unicodedata.name(char, "") for char in part) for part in parts)
 
 
 def egn_checksum_ok(egn: str) -> bool:

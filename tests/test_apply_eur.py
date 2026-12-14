@@ -237,7 +237,23 @@ class EuroRegistrationTest(ApplicationFormTest):
         self.assertIn('1549',text)
         self.assertIn('SELF ARRANGED',''.join(p.extract_text() for p in PdfReader(app.contract_document.pdf.path).pages))
 
-    def test_latin_names_rejected(self):
+    def test_english_registration_with_two_names_and_no_egn(self):
+        from .test_apply_form import applicant
+        payload = applicant(language='en', first_name='João', last_name='O’Neill', save_exchange=True)
+        for field in ('middle_name', 'egn'):
+            payload.pop(field)
+        response = self.client.post('/api/v1/applications', payload, content_type='application/json')
+        self.assertEqual(response.status_code, 201, response.content)
+        app = Application.objects.get()
+        self.assertEqual((app.full_name_latin, app.middle_name, app.egn), ('João O’Neill', '', ''))
+        contract = PdfReader(app.contract_document.pdf.path)
+        annex = PdfReader(app.contract_document.annex_pdf.path)
+        for document in (contract, annex):
+            text = ' '.join(' '.join(page.extract_text() for page in document.pages).split())
+            self.assertIn('João O’Neill', text)
+            self.assertIn('гражданство: __________', text)
+
+    def test_latin_names_rejected_by_default(self):
         response=self.submit(first_name='IVAN')
         self.assertEqual(response.status_code,400)
         self.assertFalse(Application.objects.exists())

@@ -6,6 +6,7 @@ import bgWat from "./locales/bg/wat.json";
 import bgPricing from "./locales/bg/pricing.json";
 import bgOffers from "./locales/bg/offers.json";
 import bgApply from "./locales/bg/apply.json";
+import enApply from "./locales/en/apply.json";
 import bgPortal from "./locales/bg/portal.json";
 import bgChat from "./locales/bg/chat.json";
 
@@ -21,7 +22,7 @@ export const resources = {
     portal: bgPortal,
     chat: bgChat,
   },
-  // en: { ... }  ← добави en.json тук, без промени по компонентите
+  en: { apply: enApply },
 } as const;
 
 i18n.use(initReactI18next).init({

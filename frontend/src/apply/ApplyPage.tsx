@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { api, type ApplyConfig } from "../api/api";
 import { ApplyWizard } from "./ApplyWizard";
 import { CookieConsent } from "./CookieConsent";
+import type { ApplyLanguage } from "../helpers/applySchema";
 
 type BootstrapProps = {
   season?: string;
@@ -20,7 +21,18 @@ type BootstrapProps = {
  * вариант, ако template-ът не ги е сложил.
  */
 export function ApplyPage({ bootstrap }: { bootstrap: BootstrapProps }) {
-  const { t } = useTranslation("apply");
+  const { t, i18n } = useTranslation("apply");
+  const language = i18n.language === "en" ? "en" : "bg";
+  const languagePicker = <select aria-label={t("language")} className="rounded-md border bg-white px-3 py-1.5 text-sm text-navy-900"
+    value={language} onChange={(event) => void i18n.changeLanguage(event.target.value as ApplyLanguage)}>
+    <option value="bg" lang="bg">Български</option>
+    <option value="en" lang="en">English</option>
+  </select>;
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+    document.title = `${t("title")} — AIM Travel`;
+  }, [language, t]);
   const [config, setConfig] = useState<ApplyConfig | null>(
     bootstrap.season && bootstrap.turnstileSiteKey
       ? {
@@ -49,7 +61,7 @@ export function ApplyPage({ bootstrap }: { bootstrap: BootstrapProps }) {
 
   return (
     <>
-      <CookieConsent />
+      <CookieConsent languagePicker={languagePicker} />
       <header className="relative overflow-hidden bg-gradient-to-b from-navy-800 to-navy-900 pb-32 pt-11 text-white">
         <div
           aria-hidden
@@ -57,9 +69,10 @@ export function ApplyPage({ bootstrap }: { bootstrap: BootstrapProps }) {
                      [background:repeating-linear-gradient(105deg,#E8635C_0_14px,transparent_14px_34px)]"
         />
         <div className="container">
-          <p className="mb-2.5 font-mono text-xs uppercase tracking-[0.16em] text-coral">
-            {t("eyebrow", { season: config?.season ?? "" })}
-          </p>
+          <div className="relative mb-2.5 flex flex-wrap items-center justify-between gap-3">
+            <p className="font-mono text-xs uppercase tracking-[0.16em] text-coral">{t("eyebrow", { season: config?.season ?? "" })}</p>
+            {languagePicker}
+          </div>
           <h1 className="text-[34px] uppercase text-white">{t("title")}</h1>
           <p className="mt-2.5 max-w-[620px] text-[#B9C6D4]">
             {t("subtitle")} <b className="text-white">{t("noPaymentNote")}</b>
@@ -79,7 +92,7 @@ export function ApplyPage({ bootstrap }: { bootstrap: BootstrapProps }) {
               <p className="font-semibold">{t("errors.configFailed")}</p>
             </div>
           ) : config ? (
-            <ApplyWizard config={config} />
+            <ApplyWizard config={config} language={language} />
           ) : (
             <div className="h-[520px] animate-pulse rounded-[18px] border bg-card" />
           )}

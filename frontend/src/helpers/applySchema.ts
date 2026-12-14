@@ -55,15 +55,24 @@ export function upcomingSeason(today = new Date()): string {
   return String(today.getMonth() >= 5 ? year + 1 : year);
 }
 
-const cyrillic = (field: string) => z.string().trim().min(2, `apply:errors.${field}.short`)
-  .max(30).regex(/^[А-Яа-яЍѝ]+(?:[ -][А-Яа-яЍѝ]+)*$/, `apply:errors.${field}.cyrillic`);
+export type ApplyLanguage = "bg" | "en";
 
-export const step1Schema = z.object({
+function nameField(field: string, language: ApplyLanguage, optional = false) {
+  const latin = language === "en";
+  const pattern = latin ? /^\p{Script=Latin}+(?:[ '’-]\p{Script=Latin}+)*$/u : /^[А-Яа-яЍѝ]+(?:[ -][А-Яа-яЍѝ]+)*$/;
+  return z.string().trim().max(30, `apply:errors.${field}.long`)
+    .refine(value => (optional && !value) || value.length >= (latin ? 1 : 2), `apply:errors.${field}.short`)
+    .refine(value => !value || pattern.test(value.normalize("NFC")), `apply:errors.${field}.${latin ? "latin" : "cyrillic"}`);
+}
+
+export const step1Schema = (language: ApplyLanguage) => z.object({
   email: z.string().trim().toLowerCase().email("apply:errors.email.invalid"),
-  firstName: cyrillic("firstName"), middleName: cyrillic("middleName"), lastName: cyrillic("lastName"),
+  firstName: nameField("firstName", language),
+  middleName: nameField("middleName", language, true),
+  lastName: nameField("lastName", language),
   phone: z.string().trim().transform(v => v.replace(/[^\d+]/g, ""))
     .refine(v => /^\+359[789]\d{8}$/.test(v), "apply:errors.phone.invalid"),
-  egn: z.string().trim().refine(isValidEgn, "apply:errors.egn.checksum"),
+  egn: z.string().trim().refine(value => !value || isValidEgn(value), "apply:errors.egn.checksum"),
   idCardNumber: z.string().trim().regex(/^[A-Za-zА-Яа-яЍѝ0-9]+$/, "apply:errors.idCard.invalid"),
 });
 const MAX_FEE_ADJUSTMENT_EUR = 500;
@@ -72,17 +81,16 @@ export const step2Schema = z.object({
   programOption: z.enum(["full_arranged", "self_arranged"]),
   season: z.string().regex(/^\d{4}$/),
   saveExchange: z.boolean(),
-  feeAdjustmentEur: z.string().trim().regex(/^\d*$/, "Въведи само сума в евро.")
-    .refine(v => Number(v || 0) <= MAX_FEE_ADJUSTMENT_EUR, `Въведи цяла сума от 0 до ${MAX_FEE_ADJUSTMENT_EUR} евро.`),
+  feeAdjustmentEur: z.string().trim().regex(/^\d*$/, "apply:errors.adjustment.integer")
+    .refine(v => Number(v || 0) <= MAX_FEE_ADJUSTMENT_EUR, "apply:errors.adjustment.range"),
 });
 export const step3Schema = z.object({
   acceptsTerms: z.literal(true, {errorMap: () => ({message: "apply:errors.consent.terms"})}),
   declaresTruth: z.literal(true, {errorMap: () => ({message: "apply:errors.consent.truth"})}),
   acceptsGdpr: z.literal(true, {errorMap: () => ({message: "apply:errors.consent.gdpr"})}),
 });
-export const applicationSchema = step1Schema.merge(step2Schema).merge(step3Schema);
-export type ApplicationInput = z.infer<typeof applicationSchema>;
-export const STEP_SCHEMAS = [step1Schema, step2Schema, step3Schema] as const;
+export const applicationSchema = (language: ApplyLanguage) => step1Schema(language).merge(step2Schema).merge(step3Schema);
+export type ApplicationInput = z.infer<ReturnType<typeof applicationSchema>>;
 export const STEP_FIELDS: readonly (keyof ApplicationInput)[][] = [
   ["email", "firstName", "middleName", "lastName", "phone", "egn", "idCardNumber"],
   ["programOption", "season", "saveExchange", "feeAdjustmentEur"],
