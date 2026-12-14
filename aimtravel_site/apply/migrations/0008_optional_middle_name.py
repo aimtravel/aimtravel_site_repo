@@ -2,7 +2,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    dependencies = [("apply", "0006_application_sheets_sync")]
+    dependencies = [("apply", "0007_application_id_card_number_text")]
 
     operations = [
         migrations.AlterField(
