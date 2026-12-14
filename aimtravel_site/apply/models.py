@@ -97,7 +97,7 @@ class Application(models.Model):
     # --- лични данни ---
     email = models.EmailField()
     first_name = models.CharField(max_length=30)
-    middle_name = models.CharField(max_length=30)
+    middle_name = models.CharField(max_length=30, blank=True)
     last_name = models.CharField(max_length=30)
     phone = models.CharField(max_length=16)
     date_of_birth = models.DateField(null=True, blank=True)
@@ -150,7 +150,7 @@ class Application(models.Model):
 
     @property
     def full_name_latin(self) -> str:
-        return f"{self.first_name} {self.middle_name} {self.last_name}"
+        return " ".join(part for part in (self.first_name, self.middle_name, self.last_name) if part)
 
     @property
     def contract_date(self) -> str:

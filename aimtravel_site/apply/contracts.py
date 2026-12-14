@@ -130,13 +130,16 @@ def build_context(application, today=None):
     if application.currency != "EUR":
         return _legacy_context(application, today)
     from zoneinfo import ZoneInfo
+
+    from .validators import is_valid_latin_name
     today = today or application.created_at.astimezone(ZoneInfo("Europe/Sofia")).date()
     price = application.price_eur
     return {
         "contract_number": application.contract_number,
         "today": today.strftime("%d.%m.%Y"),
         "full_name": application.full_name_latin,
-        "egn": application.egn, "id_card_number": application.id_card_number,
+        "egn": application.egn or "__________", "id_card_number": application.id_card_number,
+        "citizenship": "България" if application.egn and not is_valid_latin_name(application.first_name) else "__________",
         "phone": application.phone, "email": application.email,
         "program_option": OPTION_LABEL[ProgramOption(application.program_option)],
         "season": application.season,
