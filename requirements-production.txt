@@ -17,7 +17,7 @@ django-social-share==2.3.0
 django-vite==3.0.6
 djangorestframework==3.14.0
 docxcompose==1.4.0
-docxtpl==0.18.0
+docform>=1.1.0
 gnu==0.0.1
 gulp==0.1.0
 idna==3.20
