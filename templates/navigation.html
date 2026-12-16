@@ -312,7 +312,7 @@
   }
 }
 
-@media (min-width: 901px) and (max-width: 1240px) {
+@media (min-width: 901px) and (max-width: 1340px) {
   :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal > .header-nav-links-container {
     gap: 8px !important;
   }
@@ -331,12 +331,42 @@
   }
 }
 
-@media (min-width: 901px) and (max-width: 1050px) {
-  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) .offers-nav-register a {
-    max-width: 155px;
+@media (min-width: 901px) and (max-width: 1150px) {
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal > .header-nav-links-container {
+    gap: 6px !important;
+    width: calc(100% - 20px) !important;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #header-nav #navbar-normal :is(a.link-a, a.target-element) {
+    font-size: 10px !important;
+    letter-spacing: 0 !important;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal #logo {
+    width: 52px !important;
+    height: 52px !important;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal .offers-nav-tool summary {
+    width: 29px;
+    height: 29px;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal :is(.nav-button-a, .offers-nav-register a) {
+    box-sizing: border-box;
+    min-width: 0 !important;
+    padding: 0 8px !important;
     line-height: 1.15 !important;
     text-align: center;
     white-space: normal;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal .nav-button-a {
+    width: 129px !important;
+  }
+
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal .offers-nav-register a {
+    width: 147px !important;
   }
 }
 
