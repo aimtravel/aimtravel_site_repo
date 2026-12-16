@@ -4,8 +4,8 @@
 {% block page_title %}AIM Travel | Work & Travel USA 2027{% endblock %}
 {% block page_description %}Work and Travel USA с AIM Travel. Подбрани работни оферти, лична консултация, цени и онлайн кандидатстване за студентска бригада в САЩ.{% endblock %}
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'home/home.css' %}?v=20261102">
-<link rel="stylesheet" href="{% static 'home/home-mobile.css' %}?v=20261102">
+<link rel="stylesheet" href="{% static 'home/home.css' %}?v=20261216">
+<link rel="stylesheet" href="{% static 'home/home-mobile.css' %}?v=20261216">
 <link rel="preload" as="image" href="{% static 'img/Ready-stock/WEBP version/hero-banner_1.webp' %}" fetchpriority="high">
 {% endblock %}
 {% block content %}
@@ -17,22 +17,28 @@
   <div class="ah-panel" id="ah-panel-0" role="tabpanel" aria-labelledby="ah-tab-0">
    <h1>AIM TRAVEL<span>Work hard.<br><em>Travel far.</em></span></h1>
    <p>Твоето американско лято. Подбрани работни оферти, личен консултант и подготовка от първия разговор до заминаването.</p>
-   <div class="ah-actions"><a class="ah-btn" href="/rabotnioferti/">Разгледай офертите <span>↗</span></a><a class="ah-text" href="viber://chat?number=%2B359889966583">Пиши ни във Viber ↗</a></div>
   </div>
   <div class="ah-panel" id="ah-panel-1" role="tabpanel" aria-labelledby="ah-tab-1" hidden>
    <h2>Голямото лято<br>започва <em>с малка стъпка.</em></h2>
    <p>Запази актуалната цена с резервация от 50 €. Тя е част от депозита от 200 €. Виж вариантите и избери как да планираш плащанията си.</p>
-   <div class="ah-actions"><a class="ah-btn" href="/cenata/">Виж цената и вноските ↗</a><a class="ah-text" href="/zapisvane-za-brigada/">Запиши се онлайн ↗</a></div>
   </div>
   <div class="ah-panel" id="ah-panel-2" role="tabpanel" aria-labelledby="ah-tab-2" hidden>
    <h2>Преди да избереш,<br><em>опознай мястото.</em></h2>
    <p>Локации, работодатели, работни оферти и мнения от наши участници. Събрани в каталози, които можеш да разгледаш със свое темпо.</p>
-   <div class="ah-actions"><a class="ah-btn" href="/post/story/#catalogs">Разгледай каталозите ↗</a><a class="ah-text" href="/post/story/">Истории на студенти ↗</a></div>
   </div>
   <div class="ah-panel" id="ah-panel-3" role="tabpanel" aria-labelledby="ah-tab-3" hidden>
    <h2>Бутикова агенция.<br><em>Лично отношение.</em></h2>
    <p>Твоите планове са отправната ни точка. Обсъждаме опита, английския и бюджета ти, за да намерим подходящите възможности за теб.</p>
-   <div class="ah-actions"><a class="ah-btn" href="https://calendly.com/aimtravelusa/consultation">Нека поговорим ↗</a><a class="ah-text" href="/contacts/">Запознай се с AIM ↗</a></div>
+  </div>
+  <div class="ah-actions ah-hero-actions">
+   <a class="ah-btn ah-btn--outline" data-slide-action="0" href="/rabotnioferti/">Разгледай офертите <span>↗</span></a>
+   <a class="ah-btn ah-btn--outline" data-slide-action="1" hidden href="/cenata/">Виж цената и вноските ↗</a>
+   <a class="ah-btn ah-btn--outline" data-slide-action="2" hidden href="/post/story/#catalogs">Разгледай каталозите ↗</a>
+   <a class="ah-btn ah-btn--outline" data-slide-action="3" hidden href="https://calendly.com/aimtravelusa/consultation">Нека поговорим ↗</a>
+   <a class="ah-btn" href="{% url 'apply-zapisvane' %}">Запиши се за бригада онлайн <span aria-hidden="true">↗</span></a>
+   <a class="ah-text" data-slide-action="0" href="viber://chat?number=%2B359889966583">Пиши ни във Viber ↗</a>
+   <a class="ah-text" data-slide-action="2" hidden href="/post/story/">Истории на студенти ↗</a>
+   <a class="ah-text" data-slide-action="3" hidden href="/contacts/">Запознай се с AIM ↗</a>
   </div>
  </div>
  <div class="ah-wrap ah-hero-bottom"><div class="ah-slider-guide"><p>Открий AIM Travel<br><strong>Избери тема или използвай стрелките</strong></p><div><button type="button" class="ah-slide-prev" aria-label="Предишен слайд">←</button><button type="button" class="ah-slide-next" aria-label="Следващ слайд">→</button><button type="button" class="ah-slide-pause" aria-label="Спри автоматичната смяна на слайдовете" aria-pressed="false">Ⅱ</button></div></div><div class="ah-tabs" role="tablist" aria-label="Открий AIM Travel"><button id="ah-tab-0" type="button" role="tab" aria-selected="true" aria-controls="ah-panel-0"><small>01</small>AIM Travel <span aria-hidden="true">›</span></button><button id="ah-tab-1" type="button" role="tab" aria-selected="false" aria-controls="ah-panel-1" tabindex="-1"><small>02</small>Лято 2027 <span aria-hidden="true">›</span></button><button id="ah-tab-2" type="button" role="tab" aria-selected="false" aria-controls="ah-panel-2" tabindex="-1"><small>03</small>Каталозите <span aria-hidden="true">›</span></button><button id="ah-tab-3" type="button" role="tab" aria-selected="false" aria-controls="ah-panel-3" tabindex="-1"><small>04</small>Бутикова агенция <span aria-hidden="true">›</span></button></div></div>
@@ -66,5 +72,5 @@
 <article><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><rect x="8" y="17" width="64" height="46" rx="5"/><path d="m10 20 30 25 30-25"/></svg><h3>Получавай работни оферти</h3><p>Регистрирай се без записване в програмата. Остави контактите си, за да ти изпращаме предложения за работни оферти.</p><a class="ah-btn" href="/wat-2027/registracia/">Регистрирай се ↗</a></article>
 </div></div></section>
 </div>
-<script src="{% static 'home/home.js' %}?v=20261102" defer></script>
+<script src="{% static 'home/home.js' %}?v=20261216" defer></script>
 {% endblock %}

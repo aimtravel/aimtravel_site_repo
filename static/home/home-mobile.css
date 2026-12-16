@@ -2,7 +2,7 @@
  #aim-home{overflow-x:clip}
  #aim-home .ah-hero{min-height:640px;background-position:60% center}
  #aim-home .ah-hero-copy{padding-top:29px;padding-bottom:17px}
- #aim-home .ah-panel{min-height:365px}
+ #aim-home .ah-panel{min-height:248px}
  #aim-home .ah-hero .ah-eyebrow{margin-bottom:14px}
  #aim-home .ah-hero h1{font-size:32px;letter-spacing:2px}
  #aim-home .ah-hero h1>span{font-size:53px;line-height:1;letter-spacing:-2px;margin-top:14px}
@@ -11,6 +11,8 @@
  #aim-home .ah-hero .ah-actions{gap:10px 16px;margin-top:22px}
  #aim-home .ah-hero .ah-btn{font-size:12px;min-height:50px;padding:14px 17px;gap:20px}
  #aim-home .ah-hero .ah-text{display:inline-flex;align-items:center;min-height:44px;padding:8px 0;font-size:12px}
+ #aim-home .ah-hero-actions{flex-direction:column;align-items:flex-start}
+ #aim-home .ah-hero-actions .ah-btn{width:min(100%,300px);justify-content:space-between;text-align:left}
  #aim-home .ah-slider-guide{gap:9px;margin-bottom:12px}
  #aim-home .ah-slider-guide>p{font-size:11px}
  #aim-home .ah-slider-guide strong{max-width:160px;line-height:1.4;font-size:9px}
@@ -36,7 +38,7 @@
  #aim-home .ah-hero h1{font-size:28px}
  #aim-home .ah-hero h1>span{font-size:47px}
  #aim-home .ah-hero h2{font-size:35px}
- #aim-home .ah-panel{min-height:395px}
+ #aim-home .ah-panel{min-height:250px}
  #aim-home .ah-hero .ah-actions{gap:4px 12px}
  #aim-home .ah-hero .ah-btn{font-size:11px;padding-inline:13px;gap:12px}
  #aim-home .ah-hero .ah-text{font-size:11px}

@@ -312,7 +312,7 @@
   }
 }
 
-@media (min-width: 901px) and (max-width: 1180px) {
+@media (min-width: 901px) and (max-width: 1240px) {
   :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) #navbar-normal > .header-nav-links-container {
     gap: 8px !important;
   }
@@ -328,6 +328,15 @@
 
   :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) .offers-nav-register a {
     padding: 0 12px !important;
+  }
+}
+
+@media (min-width: 901px) and (max-width: 1050px) {
+  :is(#offers-header, #wat-header, #online-services-header, #offer-details-header, header:not([id])) .offers-nav-register a {
+    max-width: 155px;
+    line-height: 1.15 !important;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -524,7 +533,7 @@
             <div class="vl">
                 <hr>
             </div>
-            <a href="{% if online_services_page %}{% url 'apply-zapisvane' %}{% else %}{% url 'wat 2027 registration' %}{% endif %}" id="top-header-left-p3" class="wat-registration-link">{% if online_services_page %}Запиши се{% else %}Регистрирай се{% endif %}</a>
+            <a href="{% url 'apply-zapisvane' %}" id="top-header-left-p3" class="wat-registration-link">Запиши се за бригада онлайн</a>
         </div>
         <div id="top-header-right">
             <p id="top-header-right-p1">Последвай ни в:</p>
@@ -625,6 +634,7 @@
                     <a href="{% url 'wat usa' %}#header-nav">ЗА ПРОГРАМАТА</a>
                     <a href="{% url 'application guide' %}">КАНДИДАТСТВАНЕ</a>
                     <a href="{% url 'program price' %}">ЦЕНАТА</a>
+                    <a href="{% url 'wat 2027 registration' %}">ПОЛУЧИ РАБОТНИ ОФЕРТИ</a>
                     <a href="{% url 'story' %}">ИСТОРИИ НА СТУДЕНТИ</a>
                 </div>
                 <span class="dropdown-icon"></span>
@@ -687,7 +697,7 @@
                         БЕЗПЛАТНА КОНСУЛТАЦИЯ</a>
                 </div>
             </li>
-                        <li class="offers-nav-register"><a href="{% if online_services_page %}{% url 'apply-zapisvane' %}{% else %}{% url 'wat 2027 registration' %}{% endif %}">{% if online_services_page %}ЗАПИШИ СЕ{% else %}РЕГИСТРИРАЙ СЕ{% endif %}</a></li>
+                        <li class="offers-nav-register"><a href="{% url 'apply-zapisvane' %}">ЗАПИШИ СЕ ЗА БРИГАДА ОНЛАЙН</a></li>
 </ul>
     </nav>
     <nav id="navbar-responsive" class="responsive-left">
@@ -735,6 +745,7 @@
                     <a href="{% url 'wat usa' %}#header-nav">ЗА ПРОГРАМАТА</a>
                     <a href="{% url 'application guide' %}">КАНДИДАТСТВАНЕ</a>
                     <a href="{% url 'program price' %}">ЦЕНАТА</a>
+                    <a href="{% url 'wat 2027 registration' %}">ПОЛУЧИ РАБОТНИ ОФЕРТИ</a>
                     <a href="{% url 'story' %}">ИСТОРИИ НА СТУДЕНТИ</a>
                 </div>
 
@@ -790,7 +801,7 @@
                 </a>
             </li>
             <li class="wat-registration-mobile">
-                <a href="{% if online_services_page %}{% url 'apply-zapisvane' %}{% else %}{% url 'wat 2027 registration' %}{% endif %}">{% if online_services_page %}Запиши се{% else %}Регистрирай се{% endif %}</a>
+                <a href="{% url 'apply-zapisvane' %}">Запиши се за бригада онлайн</a>
             </li>
             <li>
                 {% if user.is_authenticated %}

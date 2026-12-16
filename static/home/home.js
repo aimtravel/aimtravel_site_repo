@@ -2,8 +2,14 @@
  const hero=document.querySelector('#aim-home .ah-hero');
  const tabs=[...hero.querySelectorAll('[role="tab"]')];
  const panels=[...hero.querySelectorAll('[role="tabpanel"]')];
+ const actions=hero.querySelectorAll('[data-slide-action]');
  const backgrounds=['hero-banner_1.webp','hero-banner_2.jpg','hero-banner_3.webp','hero-banner_4.webp'];
- function activate(index,focus=false){tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});hero.style.setProperty('--hero-image',`url('/static/img/Ready-stock/WEBP%20version/${backgrounds[index]}')`);if(focus)tabs[index].focus();}
+ function activate(index,focus=false){
+  tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;panels[i].hidden=i!==index;});
+  actions.forEach(action=>{action.hidden=Number(action.dataset.slideAction)!==index;});
+  hero.style.setProperty('--hero-image',`url('/static/img/Ready-stock/WEBP%20version/${backgrounds[index]}')`);
+  if(focus)tabs[index].focus();
+ }
  tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>activate(i));tab.addEventListener('keydown',e=>{let n;if(e.key==='ArrowRight')n=(i+1)%tabs.length;if(e.key==='ArrowLeft')n=(i+tabs.length-1)%tabs.length;if(e.key==='Home')n=0;if(e.key==='End')n=tabs.length-1;if(n!==undefined){e.preventDefault();activate(n,true);}});});
  function moveSlide(delta){const current=tabs.findIndex(tab=>tab.getAttribute('aria-selected')==='true');activate((current+delta+tabs.length)%tabs.length);}
  hero.querySelector('.ah-slide-prev').addEventListener('click',()=>moveSlide(-1));
